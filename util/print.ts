@@ -3,8 +3,8 @@ export function printSuccess(message: string) : void {
 }
 
 export function printError(message: string, details?: any) : void {
-    console.log(`Error: ${message}`);
+    console.error(`Error: ${message}`);
     if(details) {
-        console.log(`Details: ${details}`);
+        console.error(`Details: ${details}`);
     }
 }
