@@ -1,7 +1,7 @@
 import { httpGet } from "../util/http";
 import { printSuccess,printError } from "../util/print";
 
-export async function runDaily(flags: Record<string, string>, positional: string[]) {
+export async function runDaily(flags: Record<string, string>, positional: string[]) : Promise<void> {
     const symbol = positional[0];
 
     if(!symbol) {
