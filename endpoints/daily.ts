@@ -17,15 +17,37 @@ export async function runDaily(flags: Record<string, string>, positional: string
     const outputsize = flags.output || "compact";
     const validOutputSizes = ["compact", "full"];
     if(!validOutputSizes.includes(outputsize)) {
-        printError(`Invalid output size: ${outputsize}.`, `Valid output sizes are: ${validOutputSizes.join(", ")}`);
+        printError(
+            `Invalid output size: ${outputsize}.`,
+             `Valid output sizes are: ${validOutputSizes.join(", ")}`
+            );
         return;
     }
 
     const datatype = flags.datatype || "json";
     const validDataTypes = ["json", "csv"];
     if(!validDataTypes.includes(datatype)) {
-        printError(`Invalid data type: ${datatype}.`, `Valid data types are: ${validDataTypes.join(", ")}`);
+        printError(
+            `Invalid data type: ${datatype}.`, 
+            `Valid data types are: ${validDataTypes.join(", ")}`
+        );
         return;
+    }
+
+    const entitlement = flags.entitlement;
+    const validEntitlements = ["realtime", "delayed"];
+    if(entitlement) {
+        if(!adjusted) {
+            printError("The --entitlement flag is only supported for adjusted data. Use with --adjusted flag.");
+        }
+
+        if(!validEntitlements.includes(entitlement)) {
+            printError(
+                `Invalid entitlement: ${entitlement}.`, 
+                `Valid entitlements are: ${validEntitlements.join(", ")}`
+            );
+            return;
+        }
     }
 
     try {
@@ -33,7 +55,8 @@ export async function runDaily(flags: Record<string, string>, positional: string
             function: apiFunction,
             symbol,
             outputsize,
-            datatype
+            datatype,
+            ...(entitlement ? { entitlement } : {})
         });
 
         if(datatype === "csv") {
