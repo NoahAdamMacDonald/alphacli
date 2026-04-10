@@ -1,7 +1,6 @@
 #!/usr/bin/env bun
 
-import { runSetKey } from "./endpoints/set-key";
-import { runDaily } from "./endpoints/daily";
+import { routes } from "./routes";
 
 const args = process.argv.slice(2);
 const command = args[0];
@@ -9,17 +8,19 @@ const positional = args.slice(1).filter(arg=>!arg.startsWith("--"));
 
 const flags = parseFlags(args);
 
-switch(command) {
-    case "set-key":
-        runSetKey(flags, positional);
-        break;
-    case "daily":
-        runDaily(flags, positional);
-        break;
-    default:
-        console.log(`Unknown command: ${command}`);
-        break;
+if(!command) {
+    console.log("Missing command.");
+    process.exit(1);
 }
+
+const handler = routes[command];
+
+if(!handler) {
+    console.log(`Unknown command: ${command}`);
+    process.exit(1);
+}
+
+handler(flags, positional);
 
 function parseFlags(args: string[]) {
     const flags: Record<string, string> = {}
