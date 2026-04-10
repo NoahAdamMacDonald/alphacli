@@ -9,6 +9,10 @@ export async function runWeekly(flags: Record<string, string>, positional: strin
         return;
     }
 
+    //Adjusted Parameter
+    const adjusted = flags.adjusted === "true" || flags.adjusted === "" || flags.adjusted === "1";
+    const apiFunction = adjusted ? "TIME_SERIES_WEEKLY_ADJUSTED" : "TIME_SERIES_WEEKLY";
+
     //Arguments Validation
     const datatype = flags.datatype || "json";
     const validDataTypes = ["json", "csv"];
@@ -19,7 +23,7 @@ export async function runWeekly(flags: Record<string, string>, positional: strin
 
     try {
         const data = await httpGet({ 
-            function: "TIME_SERIES_WEEKLY", 
+            function: apiFunction, 
             symbol,
             datatype
         });

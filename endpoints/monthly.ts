@@ -9,6 +9,10 @@ export async function runMonthly(flags: Record<string, string>, positional: stri
         return;
     }
 
+    //Adjusted Parameter
+    const adjusted = flags.adjusted === "true" || flags.adjusted === "" || flags.adjusted === "1";
+    const apiFunction = adjusted ? "TIME_SERIES_MONTHLY_ADJUSTED" : "TIME_SERIES_MONTHLY";
+
     //Arguments Validation
     const datatype = flags.datatype || "json";
     const validDataTypes = ["json", "csv"];
