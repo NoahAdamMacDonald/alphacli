@@ -5,7 +5,7 @@ export function runSetKey(flags: any, positional: string[]) : void {
     try {
         const key = flags.key || positional[0];
         if(!key) {
-            printError("Missing required flag: --key");
+            printError("Missing API Key argument.");
             return;
         }
 
