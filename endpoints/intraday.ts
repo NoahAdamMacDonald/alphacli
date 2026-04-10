@@ -11,8 +11,9 @@ export async function runIntraday(flags: Record<string, string>, positional: str
     }
 
     if(!interval) {
-        printError("Missing interval argument. Usage: alphacli intraday <symbol> --interval <interval>");
-        printError("Valid intervals: 1min, 5min, 15min, 30min, 60min");
+        printError(
+            "Missing interval argument. Usage: alphacli intraday <symbol> --interval <interval>", 
+            "1min, 5min, 15min, 30min, 60min");
         return;
     }
 
