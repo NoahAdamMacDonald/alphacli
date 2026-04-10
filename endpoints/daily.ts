@@ -9,6 +9,10 @@ export async function runDaily(flags: Record<string, string>, positional: string
         return;
     }
 
+    //Adjusted Parameter
+    const adjusted = flags.adjusted === "true" || flags.adjusted === "" || flags.adjusted === "1";
+    const apiFunction = adjusted ? "TIME_SERIES_DAILY_ADJUSTED" : "TIME_SERIES_DAILY";
+
     //Arguments Validation
     const outputsize = flags.output || "compact";
     const validOutputSizes = ["compact", "full"];
@@ -26,7 +30,7 @@ export async function runDaily(flags: Record<string, string>, positional: string
 
     try {
         const data = await httpGet({ 
-            function: "TIME_SERIES_DAILY", 
+            function: apiFunction,
             symbol,
             outputsize,
             datatype
