@@ -9,12 +9,34 @@ export async function runDaily(flags: Record<string, string>, positional: string
         return;
     }
 
+    //Arguments Validation
+    const outputsize = flags.output || "compact";
+    const validOutputSizes = ["compact", "full"];
+    if(!validOutputSizes.includes(outputsize)) {
+        printError(`Invalid output size: ${outputsize}.`, `Valid output sizes are: ${validOutputSizes.join(", ")}`);
+        return;
+    }
+
+    const datatype = flags.datatype || "json";
+    const validDataTypes = ["json", "csv"];
+    if(!validDataTypes.includes(datatype)) {
+        printError(`Invalid data type: ${datatype}.`, `Valid data types are: ${validDataTypes.join(", ")}`);
+        return;
+    }
+
     try {
         const data = await httpGet({ 
             function: "TIME_SERIES_DAILY", 
             symbol,
-            outputsize: flags.output || "compact"
+            outputsize,
+            datatype
         });
+
+        if(datatype === "csv") {
+            printSuccess(data);
+            return;
+        }
+
         printSuccess(JSON.stringify(data, null, 2));
     } catch(error: any) {
         //Invalid Symbol Error
