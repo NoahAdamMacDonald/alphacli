@@ -1,9 +1,15 @@
-import { writeFileSync, readFileSync, existsSync, write, read } from "fs";
+import { writeFileSync, readFileSync, existsSync, mkdirSync } from "fs";
+import { join } from "path";
+import os from "os";
 
-const CONFIG_PATH = "./config.json";
+const CONFIG_DIR = join(os.homedir(), ".alphacli");
+const CONFIG_PATH = join(CONFIG_DIR, "config.json");
 
 //Save API Key to file
 export function saveApiKey(key: string) : void {
+    if(!existsSync(CONFIG_DIR)) {
+        mkdirSync(CONFIG_DIR, { recursive: true });
+    }
     writeFileSync(CONFIG_PATH, JSON.stringify({ apiKey: key }, null, 2));
 }
 
