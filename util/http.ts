@@ -36,7 +36,7 @@ export async function httpGet(params: Record<string, string>) : Promise<any> {
 
         return json;
 
-    } catch(error: any) {
+    } catch(error: any) {        
         throw new Error(`Network request failed: ${error.message}`)
     }
 }
