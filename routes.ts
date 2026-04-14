@@ -7,6 +7,7 @@ import { runMonthly } from "./endpoints/monthly";
 import { runOverview } from "./endpoints/overview";
 import { runQuote } from "./endpoints/quote";
 import { runSearch } from "./endpoints/search";
+import { runHelp } from "./endpoints/help";
 
 export const routes: Record<string, Function> = {
     "set-key": runSetKey,
@@ -16,5 +17,6 @@ export const routes: Record<string, Function> = {
     "intraday": runIntraday,
     "overview": runOverview,
     "quote": runQuote,
-    "search": runSearch
+    "search": runSearch,
+    "help": runHelp
 } 
