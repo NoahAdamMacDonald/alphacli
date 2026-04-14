@@ -36,7 +36,7 @@ export async function runMonthly(flags: Record<string, string>, positional: stri
 
         //Save to file
         if (flags.save) {
-          const formatted = isTable ? formatAsTable(data) : data;
+          const formatted = isTable ? formatAsTable(data) : undefined;
           const saved = await saveToFile(
             flags.save,
             data,

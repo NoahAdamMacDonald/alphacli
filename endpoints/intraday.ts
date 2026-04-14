@@ -30,7 +30,7 @@ export async function runIntraday(flags: Record<string, string>, positional: str
       });
       //Save to file
       if (flags.save) {
-        const formatted = isTable ? formatAsTable(data) : data;
+        const formatted = isTable ? formatAsTable(data) : undefined;
         const saved = await saveToFile(
           flags.save,
           data,

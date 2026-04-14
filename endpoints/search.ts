@@ -23,7 +23,7 @@ export async function runSearch(flags: Record<string, string>, positional: strin
 
         //Save to file
         if (flags.save) {
-            const formatted = isTable ? formatAsTable(data) : data;
+            const formatted = isTable ? formatAsTable(data) : undefined;
             const saved = await saveToFile(flags.save, data, "json", formatted);
             if (saved) return;
         }
