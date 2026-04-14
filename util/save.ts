@@ -7,8 +7,15 @@ export async function saveToFile(
     data: any,
     datatype: "json" | "csv"
 ): Promise<boolean> {
-    const outputPath = resolve(process.cwd(), savePath);
+    //Append extension
+    let finalPath = savePath;
+    const lower = savePath.toLowerCase();
+    if(!lower.includes('.')) {
+        finalPath = datatype === "csv" ? `${savePath}.csv` : `${savePath}.json`;
+    }
 
+    //Save to file
+    const outputPath = resolve(process.cwd(), finalPath);
     const content = datatype === "csv" ? data : JSON.stringify(data, null, 2);
 
     try {
