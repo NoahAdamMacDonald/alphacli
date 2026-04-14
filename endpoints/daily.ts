@@ -1,6 +1,7 @@
 import { httpGet } from "../util/http";
 import { printSuccess,printError } from "../util/print";
 import { saveToFile } from "../util/save";
+import { formatAsTable } from "../util/format";
 
 export async function runDaily(flags: Record<string, string>, positional: string[]) : Promise<void> {
     const symbol = positional[0];
@@ -51,6 +52,8 @@ export async function runDaily(flags: Record<string, string>, positional: string
         }
     }
 
+    const isTable = flags.table !== undefined;
+
     try {
       const data = await httpGet({
         function: apiFunction,
@@ -60,12 +63,21 @@ export async function runDaily(flags: Record<string, string>, positional: string
         ...(entitlement ? { entitlement } : {}),
       });
 
+        const tableOutput = isTable ? formatAsTable(data) : data;
+
         //Save to file
         if (flags.save) {
         const saved = await saveToFile(flags.save, data, datatype as "json" | "csv");
         if (saved) return;
         }
 
+        //Table output
+        if (isTable) {
+            console.log(tableOutput);
+            return;
+        }
+
+        //Standard output
         if (datatype === "csv") {
             printSuccess(data);
             return;
