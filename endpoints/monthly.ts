@@ -1,6 +1,7 @@
 import { httpGet } from "../util/http";
 import { printSuccess,printError } from "../util/print";
 import { saveToFile } from "../util/save";
+import { formatAsTable } from "../util/format";
 
 export async function runMonthly(flags: Record<string, string>, positional: string[]) : Promise<void> {
     const symbol = positional[0];
@@ -24,7 +25,7 @@ export async function runMonthly(flags: Record<string, string>, positional: stri
 
     try {
       const data = await httpGet({
-        function: "TIME_SERIES_MONTHLY",
+        function: apiFunction,
         symbol,
         datatype,
       });
