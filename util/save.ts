@@ -5,18 +5,27 @@ import { resolve } from "node:path";
 export async function saveToFile(
     savePath: string,
     data: any,
-    datatype: "json" | "csv"
+    datatype: "json" | "csv",
+    formattedOutput? : string
 ): Promise<boolean> {
     //Append extension
     let finalPath = savePath;
     const lower = savePath.toLowerCase();
     if(!lower.includes('.')) {
-        finalPath = datatype === "csv" ? `${savePath}.csv` : `${savePath}.json`;
+        if(formattedOutput) {
+            finalPath = `${savePath}.txt`
+        } else {
+            finalPath = datatype === "csv" ? `${savePath}.csv` : `${savePath}.json`;
+        }
     }
 
     //Save to file
     const outputPath = resolve(process.cwd(), finalPath);
-    const content = datatype === "csv" ? data : JSON.stringify(data, null, 2);
+
+
+    const content = formattedOutput 
+    ? formattedOutput 
+    : datatype === "csv" ? data : JSON.stringify(data, null, 2);
 
     try {
         await writeFile(outputPath, content, "utf8");
