@@ -1,3 +1,5 @@
+import { truncate } from "node:fs";
+
 export function formatAsTable(data: any): string {
     if(typeof data != "object" || data === null) return String(data);
 
@@ -62,10 +64,18 @@ function formatGlobalQuote(obj: any): string {
 }
 
 function formatFlatObjects(data: any): string {
-    const rows = Object.entries(data).map(([key, value]) => ({ 
-        key, 
-        value: typeof value === "object" ? JSON.stringify(value) : String(value) 
-    }));
+    const MAX_VALUE_WIDTH = 80;
+
+    const rows = Object.entries(data).map(([key, value]) => {
+        let text = typeof value === "object" ? JSON.stringify(value) : String(value);
+
+        //Truncate to fix gap in table
+        if (text.length > MAX_VALUE_WIDTH) {
+            text = text.slice(0, MAX_VALUE_WIDTH - 3) + "...";
+        }
+
+        return { key, value: text };
+    });
 
     return arrayToTable(rows);
 }
