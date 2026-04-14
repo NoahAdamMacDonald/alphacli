@@ -4,8 +4,9 @@ Get API key here [alphavantage](https://www.alphavantage.co/)
 Command Line Interface for Alphavantage API
 
 ## Navigation
-1. [Set Up](#set-up-and-installation)
-2. [Commands](#commands)
+1. [Project Overview](#project-overview)
+2. [Set Up](#set-up-and-installation)
+3. [Commands](#commands)
     1. [daily, weekly, monthly](#daily-weekly-monthly)
     2. [intraday](#intraday)
     3. [search](#search)
@@ -13,6 +14,15 @@ Command Line Interface for Alphavantage API
     5. [overview](#overview)
     6. [set-key](#set-key)
     7. [help](#help)
+4. [Advanced Features](#advanced-features)
+
+## Project Overview
+alphacli is a command-line client that uses alphavantage api to access financial market data. 
+
+Supports daily, weekly, monthly and intraday time series.
+Has a search command to find stock symbols, overview for company details and real time stock quotes.
+
+Supports Table formatting and saving data to file.
 
 ## Set Up and Installation
 1. Download from github
@@ -91,7 +101,7 @@ alphacli weekly bac --adjusted --datatype csv
 alphacli monthly TSLA --output full --save telsa-data
 ```
 
-## intraday
+### intraday
 Gets intraday data for a stock in specific intervals
 
 ```bash
@@ -116,7 +126,7 @@ Example
 alphacli intraday AAPL --interval 60min --table
 ```
 
-## search
+### search
 Search for companies or symbols by keyword
 
 ```bash
@@ -133,7 +143,7 @@ Example
 alphacli search "bank of america" --table
 ```
 
-## quote
+### quote
 Fetches latest trading price and metrics
 
 ```bash
@@ -149,7 +159,7 @@ Example
 alphacli quote MSFT --save msft-quote
 ```
 
-## overview
+### overview
 Fetches company fundamentals, financial ratios and metadata
 
 ```bash
@@ -166,16 +176,35 @@ Example
 alphacli overview MSFT
 ```
 
-## set-key
+### set-key
 Stores your alphavantage api key locally to `~/.alphacli/config.json`
 
 ```bash
 alphacli set-key <apikey>
 ```
 
-## help
+### help
 Displays all commands, flags and usages
 
 ```bash
 alphacli help
 ```
+
+## Advanced Features
+### Table Formatting
+Most Alphavantage endpoints return large nested JSON objects that can be difficult to read in terminal.
+Using the `--table` flag alphacli will
+    - Detect the endpoint type (search, quote, time series, overview)
+    - Normalize and flatten nested fields
+    - Format the output into ASCII table
+
+### Save Output to file
+Each command can save its output directly to a file
+    - Saves JSON or CSV depending on `--datatype` and appends the extension
+    - Saves table output as `.txt`
+
+### Local API Key Configuration
+Instead of requiring the API key on every command, alphacli stores it locally in `~/.alphacli/config.json`
+
+
+
