@@ -23,24 +23,27 @@ export async function runMonthly(flags: Record<string, string>, positional: stri
     }
 
     try {
-        const data = await httpGet({ 
-            function: "TIME_SERIES_MONTHLY", 
-            symbol,
-            datatype
-        });
+      const data = await httpGet({
+        function: "TIME_SERIES_MONTHLY",
+        symbol,
+        datatype,
+      });
 
-        if(datatype === "csv") {
-            printSuccess(data);
-            return;
-        }
+      //Save to file
+      if (flags.save) {
+        const saved = await saveToFile(
+          flags.save,
+          data,
+          datatype as "json" | "csv",
+        );
+        if (saved) return;
+      }
 
-        //Save to file
-        if (flags.save) {
-            const saved = await saveToFile(flags.save, data, datatype as "json" | "csv");
-            if (saved) return;
-        }
-
-        printSuccess(JSON.stringify(data, null, 2));
+      if (datatype === "csv") {
+        printSuccess(data);
+        return;
+      }
+      printSuccess(JSON.stringify(data, null, 2));
     } catch(error: any) {
         //Invalid Symbol Error
         if(error.message.includes("Invalid API call")) {

@@ -60,17 +60,18 @@ export async function runDaily(flags: Record<string, string>, positional: string
         ...(entitlement ? { entitlement } : {}),
       });
 
-      //Save to file
-      if (flags.save) {
+        //Save to file
+        if (flags.save) {
         const saved = await saveToFile(flags.save, data, datatype as "json" | "csv");
         if (saved) return;
-      }
+        }
 
-      printSuccess(JSON.stringify(data, null, 2));
-      if (datatype === "csv") {
-        printSuccess(data);
-        return;
-      }
+        if (datatype === "csv") {
+            printSuccess(data);
+            return;
+        }
+
+        printSuccess(JSON.stringify(data, null, 2));
     } catch(error: any) {
         //Invalid Symbol Error
         if(error.message.includes("Invalid API call")) {
