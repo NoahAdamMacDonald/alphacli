@@ -6,7 +6,9 @@ export function formatAsTable(data: any): string {
     const tsKey = findTimeSeriesKey(data);
     if(tsKey) return formatTimeSeries(data[tsKey]);
 
-    if(Array.isArray(data)) return arrayToTable(data);
+    if(isGlobalQuote(data)) return formatGlobalQuote(data["Global Quote"]);
+
+    if(!Array.isArray(data)) return formatFlatObjects(data);
 
     return arrayToTable(data);
 }
@@ -18,6 +20,10 @@ function isSearchResult(data: any): boolean {
 
 function findTimeSeriesKey(data: any): string | null {
     return Object.keys(data).find(key=>key.toLowerCase().includes("time series")) || null;
+}
+
+function isGlobalQuote(data: any): boolean {
+    return typeof data["Global Quote"] === "object";
 }
 
 //Formatters
@@ -45,6 +51,25 @@ function formatTimeSeries(series: any): string {
 
     return arrayToTable(rows);
 }
+
+function formatGlobalQuote(obj: any): string {
+    const rows = Object.entries(obj).map(([key, value]: any) => ({
+        key: key.replace(/^\d+\.\s*/, ""),
+        value 
+    }));  
+
+    return arrayToTable(rows);
+}
+
+function formatFlatObjects(data: any): string {
+    const rows = Object.entries(data).map(([key, value]) => ({ 
+        key, 
+        value: typeof value === "object" ? JSON.stringify(value) : String(value) 
+    }));
+
+    return arrayToTable(rows);
+}
+
 
 //Table Builder
 function arrayToTable(rows: any[]): string {
