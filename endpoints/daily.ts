@@ -1,5 +1,7 @@
 import { httpGet } from "../util/http";
 import { printSuccess,printError } from "../util/print";
+import { writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 
 export async function runDaily(flags: Record<string, string>, positional: string[]) : Promise<void> {
     const symbol = positional[0];
@@ -51,20 +53,32 @@ export async function runDaily(flags: Record<string, string>, positional: string
     }
 
     try {
-        const data = await httpGet({ 
-            function: apiFunction,
-            symbol,
-            outputsize,
-            datatype,
-            ...(entitlement ? { entitlement } : {})
-        });
+      const data = await httpGet({
+        function: apiFunction,
+        symbol,
+        outputsize,
+        datatype,
+        ...(entitlement ? { entitlement } : {}),
+      });
 
-        if(datatype === "csv") {
-            printSuccess(data);
-            return;
+      //Save to file
+      if (flags.save) {
+        const outputPath = resolve(process.cwd(), flags.save);
+        const content = datatype === "csv" ? data : JSON.stringify(data, null, 2);
+        try {
+          await writeFile(outputPath, content, "utf-8");
+          printSuccess(`Data saved to ${outputPath}`);
+        } catch (error: any) {
+          printError("Failed to save data.", error);
         }
+        return;
+      }
 
-        printSuccess(JSON.stringify(data, null, 2));
+      printSuccess(JSON.stringify(data, null, 2));
+      if (datatype === "csv") {
+        printSuccess(data);
+        return;
+      }
     } catch(error: any) {
         //Invalid Symbol Error
         if(error.message.includes("Invalid API call")) {
