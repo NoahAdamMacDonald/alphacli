@@ -1,0 +1,22 @@
+import { printSuccess, printError } from "./print";
+import { writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+export async function saveToFile(
+    savePath: string,
+    data: any,
+    datatype: "json" | "csv"
+): Promise<boolean> {
+    const outputPath = resolve(process.cwd(), savePath);
+
+    const content = datatype === "csv" ? data : JSON.stringify(data, null, 2);
+
+    try {
+        await writeFile(outputPath, content, "utf8");
+        printSuccess(`Data saved to ${outputPath}`);
+        return true;
+    } catch (error: any) {
+        printError("Failed to save data to file.", error.message);
+        return false;
+    }
+}

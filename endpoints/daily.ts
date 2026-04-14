@@ -1,7 +1,6 @@
 import { httpGet } from "../util/http";
 import { printSuccess,printError } from "../util/print";
-import { writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { saveToFile } from "../util/save";
 
 export async function runDaily(flags: Record<string, string>, positional: string[]) : Promise<void> {
     const symbol = positional[0];
@@ -63,15 +62,8 @@ export async function runDaily(flags: Record<string, string>, positional: string
 
       //Save to file
       if (flags.save) {
-        const outputPath = resolve(process.cwd(), flags.save);
-        const content = datatype === "csv" ? data : JSON.stringify(data, null, 2);
-        try {
-          await writeFile(outputPath, content, "utf-8");
-          printSuccess(`Data saved to ${outputPath}`);
-        } catch (error: any) {
-          printError("Failed to save data.", error);
-        }
-        return;
+        const saved = await saveToFile(flags.save, data, datatype as "json" | "csv");
+        if (saved) return;
       }
 
       printSuccess(JSON.stringify(data, null, 2));
