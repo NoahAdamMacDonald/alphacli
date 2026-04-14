@@ -33,11 +33,15 @@ function formatSearchResults(matches: any[]): string {
     return arrayToTable(rows);
 }
 
-function formatTimeSeries(obj: any): string {
-    const rows = Object.entries(obj).map(([key, value]) => ({
-        key, 
-        value: typeof value === "object" ? JSON.stringify(value) : String(value)
-    }));
+function formatTimeSeries(series: any): string {
+    const rows = Object.entries(series).map(([date, values]: any) => {
+        const obj: any = { date };
+        for (const [key, value] of Object.entries(values)) {
+            const cleanKey = key.replace(/^\d+\.\s*/, "");
+            obj[cleanKey] = value;
+        }
+        return obj;
+    });
 
     return arrayToTable(rows);
 }
