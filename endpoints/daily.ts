@@ -67,8 +67,9 @@ export async function runDaily(flags: Record<string, string>, positional: string
 
         //Save to file
         if (flags.save) {
-        const saved = await saveToFile(flags.save, data, datatype as "json" | "csv");
-        if (saved) return;
+            const formatted = isTable ? formatAsTable(data) : data;
+            const saved = await saveToFile(flags.save, data, datatype as "json" | "csv", formatted);
+            if (saved) return;
         }
 
         //Table output

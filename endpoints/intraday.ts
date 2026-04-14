@@ -1,6 +1,7 @@
 import { httpGet } from "../util/http";
 import { printSuccess,printError } from "../util/print";
 import { saveToFile } from "../util/save";
+import { formatAsTable } from "../util/format";
 
 export async function runIntraday(flags: Record<string, string>, positional: string[]) : Promise<void> {
     const symbol = positional[0];
@@ -18,20 +19,33 @@ export async function runIntraday(flags: Record<string, string>, positional: str
         return;
     }
 
-    try {
-        const data = await httpGet({
-            function: "TIME_SERIES_INTRADAY",
-            symbol,
-            interval,
-            outputsize: flags.output || "compact"
-        });
-        //Save to file
-        if (flags.save) {
-        const saved = await saveToFile(flags.save, data, "json");
-        if (saved) return;
-        }
+    const isTable = flags.table !== undefined;
 
-        printSuccess(JSON.stringify(data, null, 2));
+    try {
+      const data = await httpGet({
+        function: "TIME_SERIES_INTRADAY",
+        symbol,
+        interval,
+        outputsize: flags.output || "compact",
+      });
+      //Save to file
+      if (flags.save) {
+        const formatted = isTable ? formatAsTable(data) : data;
+        const saved = await saveToFile(
+          flags.save,
+          data,
+          "json",
+          formatted,
+        );
+        if (saved) return;
+      }
+
+      if (isTable) {
+        console.log(formatAsTable(data));
+        return;
+      }
+
+      printSuccess(JSON.stringify(data, null, 2));
     } catch(error: any) {
         //Invalid Symbol Error
         if(error.message.includes("Invalid API call")) {

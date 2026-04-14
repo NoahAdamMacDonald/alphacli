@@ -1,6 +1,7 @@
 import { httpGet } from "../util/http";
 import { printSuccess,printError } from "../util/print";
 import { saveToFile } from "../util/save";
+import { formatAsTable } from "../util/format";
 
 export async function runWeekly(flags: Record<string, string>, positional: string[]) : Promise<void> {
     const symbol = positional[0];
@@ -22,6 +23,8 @@ export async function runWeekly(flags: Record<string, string>, positional: strin
         return;
     }
 
+    const isTable = flags.table !== undefined;
+
     try {
         const data = await httpGet({ 
             function: apiFunction, 
@@ -29,10 +32,24 @@ export async function runWeekly(flags: Record<string, string>, positional: strin
             datatype
         });
 
+        const tableOutput = isTable ? formatAsTable(data) : data;
+
         //Save to file
         if (flags.save) {
-            const saved = await saveToFile(flags.save, data, "json");
-            if (saved) return;
+          const formatted = isTable ? formatAsTable(data) : data;
+          const saved = await saveToFile(
+            flags.save,
+            data,
+            datatype as "json" | "csv",
+            formatted,
+          );
+          if (saved) return;
+        }
+
+        //Table output
+        if (isTable) {
+          console.log(tableOutput);
+          return;
         }
 
         if(datatype === "csv") {

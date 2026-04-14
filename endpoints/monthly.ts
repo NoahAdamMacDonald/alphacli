@@ -23,6 +23,8 @@ export async function runMonthly(flags: Record<string, string>, positional: stri
         return;
     }
 
+    const isTable = flags.table !== undefined;
+
     try {
       const data = await httpGet({
         function: apiFunction,
@@ -30,15 +32,25 @@ export async function runMonthly(flags: Record<string, string>, positional: stri
         datatype,
       });
 
-      //Save to file
-      if (flags.save) {
-        const saved = await saveToFile(
-          flags.save,
-          data,
-          datatype as "json" | "csv",
-        );
-        if (saved) return;
-      }
+        const tableOutput = isTable ? formatAsTable(data) : data;
+
+        //Save to file
+        if (flags.save) {
+          const formatted = isTable ? formatAsTable(data) : data;
+          const saved = await saveToFile(
+            flags.save,
+            data,
+            datatype as "json" | "csv",
+            formatted,
+          );
+          if (saved) return;
+        }
+
+        //Table output
+        if (isTable) {
+          console.log(tableOutput);
+          return;
+        }
 
       if (datatype === "csv") {
         printSuccess(data);

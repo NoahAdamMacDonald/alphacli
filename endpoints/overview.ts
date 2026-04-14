@@ -1,6 +1,7 @@
 import { httpGet } from "../util/http";
 import { printSuccess, printError } from "../util/print";
 import { saveToFile } from "../util/save";
+import { formatAsTable } from "../util/format";
 
 export async function runOverview(flags: Record<string, string>, positional: string[]) : Promise<void> {
     const symbol = positional[0];
@@ -10,17 +11,29 @@ export async function runOverview(flags: Record<string, string>, positional: str
         return;
     }
 
+    const isTable = flags.table !== undefined;
+
     try {
         const data = await httpGet({ 
             function: "OVERVIEW", 
             symbol,
         })
 
+        const tableOutput = isTable ? formatAsTable(data) : data;
+
         //Save to file
         if (flags.save) {
-            const saved = await saveToFile(flags.save, data, "json");
+            const formatted = isTable ? formatAsTable(data) : data;
+            const saved = await saveToFile(flags.save, data, "json", formatted);
             if (saved) return;
         }
+
+        //Table output
+        if (isTable) {
+            console.log(tableOutput);
+            return;
+        }
+
 
         printSuccess(JSON.stringify(data, null, 2));
     } catch (error: any) {
