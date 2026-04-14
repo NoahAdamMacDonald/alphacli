@@ -1,5 +1,6 @@
 import { httpGet } from "../util/http";
 import { printSuccess,printError } from "../util/print";
+import { saveToFile } from "../util/save";
 
 export async function runWeekly(flags: Record<string, string>, positional: string[]) : Promise<void> {
     const symbol = positional[0];
@@ -27,6 +28,12 @@ export async function runWeekly(flags: Record<string, string>, positional: strin
             symbol,
             datatype
         });
+
+        //Save to file
+        if (flags.save) {
+            const saved = await saveToFile(flags.save, data, "json");
+            if (saved) return;
+        }
 
         if(datatype === "csv") {
             printSuccess(data);

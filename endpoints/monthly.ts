@@ -1,5 +1,6 @@
 import { httpGet } from "../util/http";
 import { printSuccess,printError } from "../util/print";
+import { saveToFile } from "../util/save";
 
 export async function runMonthly(flags: Record<string, string>, positional: string[]) : Promise<void> {
     const symbol = positional[0];
@@ -31,6 +32,12 @@ export async function runMonthly(flags: Record<string, string>, positional: stri
         if(datatype === "csv") {
             printSuccess(data);
             return;
+        }
+
+        //Save to file
+        if (flags.save) {
+            const saved = await saveToFile(flags.save, data, datatype as "json" | "csv");
+            if (saved) return;
         }
 
         printSuccess(JSON.stringify(data, null, 2));
