@@ -80,7 +80,15 @@ alphacli monthly <symbol> --[flags]
 
 Example
 ```bash
-realtime or 15 minute delay data. Requires adjusted flag
+alphacli daily MSFT --save microsoft
+```
+
+```bash
+alphacli weekly bac --adjusted --datatype csv
+```
+
+```bash
+alphacli monthly TSLA --output full --save telsa-data
 ```
 
 ## intraday
@@ -171,16 +179,3 @@ Displays all commands, flags and usages
 ```bash
 alphacli help
 ```
-
-
-
-
-
-
-
-
-
-
-
-
-
