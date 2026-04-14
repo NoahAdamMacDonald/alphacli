@@ -1,35 +1,48 @@
 export function formatAsTable(data: any): string {
-    if (typeof data !== "object" || data === null) {
-        return String(data);
-    }
+    if(typeof data != "object" || data === null) return String(data);
 
-    // Detect Alpha Vantage time series keys
-    const tsKey = Object.keys(data).find((k) =>
-        k.toLowerCase().includes("time series"),
-    );
+    if(isSearchResult(data)) return formatSearchResults(data.bestMatches);
 
-    if (tsKey && typeof data[tsKey] === "object") {
-        const timeSeries = data[tsKey];
+    const tsKey = findTimeSeriesKey(data);
+    if(tsKey) return formatTimeSeries(data[tsKey]);
 
-        const rows = Object.entries(timeSeries).map(([date, values]: any) => ({
-            date,
-            ...values,
-        }));
-
-        return arrayToTable(rows);
-    }
-
-    if (!Array.isArray(data)) {
-        const rows = Object.entries(data).map(([key, value]) => ({
-        key,
-        value: typeof value === "object" ? JSON.stringify(value) : value,
-        }));
-        return arrayToTable(rows);
-    }
+    if(Array.isArray(data)) return arrayToTable(data);
 
     return arrayToTable(data);
 }
 
+//Detectors
+function isSearchResult(data: any): boolean {
+    return Array.isArray(data.bestMatches);
+}
+
+function findTimeSeriesKey(data: any): string | null {
+    return Object.keys(data).find(key=>key.toLowerCase().includes("time series")) || null;
+}
+
+//Formatters
+function formatSearchResults(matches: any[]): string {
+    const rows = matches.map(match=> {
+        const obj: any = {};
+        for(const [key, value] of Object.entries(match)) {
+            const cleanKey = key.replace(/^\d+\.\s*/, "");
+            obj[cleanKey] = value;
+        }
+        return obj;
+    })
+    return arrayToTable(rows);
+}
+
+function formatTimeSeries(obj: any): string {
+    const rows = Object.entries(obj).map(([key, value]) => ({
+        key, 
+        value: typeof value === "object" ? JSON.stringify(value) : String(value)
+    }));
+
+    return arrayToTable(rows);
+}
+
+//Table Builder
 function arrayToTable(rows: any[]): string {
   if (rows.length === 0) return "No data";
 
